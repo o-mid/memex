@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dart_agent_core/dart_agent_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as path;
 import 'package:memex/data/services/asset_safety_service.dart';
@@ -33,6 +34,11 @@ class SpeechTranscriptionService {
       SpeechTranscriptionService._();
 
   final Logger _logger = getLogger('SpeechTranscriptionService');
+
+  /// Replaces the on-device recognizer for a full recording pass.
+  /// Production leaves this null and uses the installed model.
+  @visibleForTesting
+  LocalRecognition? Function(Float32List samples)? debugLocalRecognition;
 
   Future<bool> isUsingLocalModel() {
     return UserStorage.getUseLocalSpeechToText();
@@ -125,8 +131,11 @@ class SpeechTranscriptionService {
   Future<SpeechTranscriptionResult> _transcribeSamplesLocally(
     Float32List samples,
   ) async {
-    final enabled = await UserStorage.getAnalyzeVocalTone();
-    if (!enabled) {
+    final override = debugLocalRecognition;
+    if (override != null) {
+      return _samplesWithTone(samples, override(samples));
+    }
+    if (!await UserStorage.getAnalyzeVocalTone()) {
       final text = await WhisperService.instance.transcribeSamples(samples);
       return SpeechTranscriptionResult(
         text: text,
@@ -137,6 +146,20 @@ class SpeechTranscriptionService {
     final detailed = await WhisperService.instance.transcribeSamplesDetailed(
       samples,
     );
+    return _samplesWithTone(samples, detailed);
+  }
+
+  Future<SpeechTranscriptionResult> _samplesWithTone(
+    Float32List samples,
+    LocalRecognition? detailed,
+  ) async {
+    if (!await UserStorage.getAnalyzeVocalTone()) {
+      return SpeechTranscriptionResult(
+        text: detailed?.text,
+        usage: null,
+        model: 'sensevoice-local',
+      );
+    }
     final localTone = vocalToneFromSenseVoice(
       emotion: detailed?.emotion ?? '',
       event: detailed?.event ?? '',
