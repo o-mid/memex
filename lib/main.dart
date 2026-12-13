@@ -26,7 +26,6 @@ import 'package:memex/ui/core/themes/bundled_google_fonts.dart';
 import 'dart:io';
 import 'package:memex/ui/main_screen/quick_recording_transcript.dart';
 import 'package:memex/ui/main_screen/widgets/radial_menu.dart';
-import 'package:memex/domain/models/local_speech.dart';
 import 'package:memex/domain/models/shortcut_item.dart' as app_shortcut;
 import 'package:record/record.dart';
 import 'package:image_picker/image_picker.dart';
@@ -1348,21 +1347,27 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         _isRadialMenuOpen = false;
         _isQuickCalibrating = false;
       });
-      if (_quickTranscribedText.isNotEmpty) {
-        _openSuperAgentDialog(initialDraftText: _quickTranscribedText);
-      } else if (_quickTranscriptionError is UnsupportedLocalSpeechLanguage) {
-        ToastHelper.showInfo(
-          context,
-          UserStorage.l10n.localSpeechLanguageUnsupported,
-        );
-      } else if (_quickTranscriptionError != null) {
-        final error = _quickTranscriptionError!;
-        ToastHelper.showError(
-          context,
-          getLocalizedErrorMessage(classifyError(error), error),
-        );
-      } else {
-        ToastHelper.showInfo(context, UserStorage.l10n.speechNoResult);
+      switch (quickRecordingFollowUp(QuickRecordingFinalizeResult(
+        text: _quickTranscribedText,
+        error: _quickTranscriptionError,
+      ))) {
+        case QuickRecordingFollowUp.openDraft:
+          _openSuperAgentDialog(initialDraftText: _quickTranscribedText);
+        case QuickRecordingFollowUp.unsupportedLanguage:
+          ToastHelper.showInfo(
+            context,
+            UserStorage.l10n.localSpeechLanguageUnsupported,
+          );
+        case QuickRecordingFollowUp.failed:
+          {
+            final error = _quickTranscriptionError!;
+            ToastHelper.showError(
+              context,
+              getLocalizedErrorMessage(classifyError(error), error),
+            );
+          }
+        case QuickRecordingFollowUp.noSpeech:
+          ToastHelper.showInfo(context, UserStorage.l10n.speechNoResult);
       }
       _quickTranscribedText = '';
       _quickTranscriptionError = null;

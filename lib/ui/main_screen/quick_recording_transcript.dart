@@ -1,11 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:memex/domain/models/local_speech.dart';
+
 /// Outcome of the final PCM pass after a quick-recording long-press.
 class QuickRecordingFinalizeResult {
-  const QuickRecordingFinalizeResult({
-    required this.text,
-    this.error,
-  });
+  const QuickRecordingFinalizeResult({required this.text, this.error});
 
   /// Transcript to use after finalization (may be prior streaming text).
   final String text;
@@ -15,6 +14,20 @@ class QuickRecordingFinalizeResult {
 
   bool get hasText => text.isNotEmpty;
   bool get hasError => error != null;
+}
+
+/// What the home screen does with a finished quick recording.
+enum QuickRecordingFollowUp { openDraft, unsupportedLanguage, failed, noSpeech }
+
+QuickRecordingFollowUp quickRecordingFollowUp(
+  QuickRecordingFinalizeResult result,
+) {
+  if (result.text.isNotEmpty) return QuickRecordingFollowUp.openDraft;
+  if (result.error is UnsupportedLocalSpeechLanguage) {
+    return QuickRecordingFollowUp.unsupportedLanguage;
+  }
+  if (result.error != null) return QuickRecordingFollowUp.failed;
+  return QuickRecordingFollowUp.noSpeech;
 }
 
 /// Finalize quick-recording PCM into text via [transcribeSamples].
