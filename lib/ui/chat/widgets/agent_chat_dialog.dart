@@ -22,6 +22,8 @@ import 'package:memex/data/model/chat_events.dart';
 import 'package:memex/data/services/demo_service.dart';
 import 'package:memex/data/services/file_system_service.dart';
 import 'package:memex/data/services/input_draft_service.dart';
+import 'package:memex/data/services/source_backed_answer_session.dart';
+import 'package:memex/data/services/source_backed_qa_runner.dart';
 import 'package:memex/ui/card_attachments/widgets/system_action_card.dart';
 import 'package:memex/ui/core/widgets/html_webview_card.dart';
 import 'package:memex/ui/core/widgets/local_image.dart';
@@ -73,6 +75,7 @@ class AIMessageItem extends ChatDisplayItem {
   final List<ArtifactItem> artifacts;
   SourceBackedAnswer? sourceBackedAnswer;
   List<ResolvedSource> resolvedSources;
+  Set<String> sourceBackedAllowedIds;
   @override
   DateTime? timestamp;
   AIMessageItem(
@@ -83,8 +86,10 @@ class AIMessageItem extends ChatDisplayItem {
     this.timestamp,
     this.sourceBackedAnswer,
     List<ResolvedSource>? resolvedSources,
+    Set<String>? sourceBackedAllowedIds,
   })  : artifacts = artifacts ?? <ArtifactItem>[],
-        resolvedSources = resolvedSources ?? <ResolvedSource>[];
+        resolvedSources = resolvedSources ?? <ResolvedSource>[],
+        sourceBackedAllowedIds = sourceBackedAllowedIds ?? <String>{};
 }
 
 class ThinkingItem extends ChatDisplayItem {
@@ -486,6 +491,10 @@ class AgentChatDialog extends StatefulWidget {
   @visibleForTesting
   final Future<List<AssetEntity>?> Function(BuildContext)?
       imagePickerForTesting;
+  @visibleForTesting
+  final AgentRunMode? initialRunMode;
+  @visibleForTesting
+  final SourceBackedQaModel? sourceBackedModelForTesting;
 
   const AgentChatDialog({
     super.key,
@@ -504,6 +513,8 @@ class AgentChatDialog extends StatefulWidget {
     this.photoAttachmentsForTesting,
     this.photoSuggestionsForTesting,
     this.imagePickerForTesting,
+    this.initialRunMode,
+    this.sourceBackedModelForTesting,
   });
 
   @override
@@ -539,6 +550,11 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   bool _isFullScreen = false;
   AgentRunMode _runMode = AgentRunMode.auto;
   bool _sourceBackedAnswersEnabled = false;
+  final SourceBackedAnswerSession _sourceBackedSession =
+      SourceBackedAnswerSession();
+  SourceBackedQaRunner? _sourceBackedRunner;
+  SourceBackedQaRunner get _qaRunner =>
+      _sourceBackedRunner ??= SourceBackedQaRunner();
   StreamSubscription<AgentActionApprovalRequest>? _approvalSubscription;
 
   // Controllers
@@ -612,9 +628,13 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       },
     );
     _currentSessionId = widget.initialSessionId;
-    UserStorage.isSourceBackedAnswersEnabled().then((enabled) {
+    if (widget.initialRunMode != null) {
+      _runMode = widget.initialRunMode!;
+    }
+    UserStorage.isSourceBackedAnswersEnabled().then((enabled) async {
       if (!mounted) return;
       setState(() => _sourceBackedAnswersEnabled = enabled);
+      if (enabled) await _restoreSourceBackedAnswer();
     });
     _items = List<ChatDisplayItem>.from(widget.initialItems);
     _restoringRun = widget.initialIsLoadingAgent;
@@ -686,6 +706,7 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       _galleryAttachments?.dispose();
     }
     _chatEventBatcher.dispose();
+    _sourceBackedSession.cancel();
     _photoSuggestionCancellationToken?.cancel();
     _photoSuggestionCancellationToken = null;
     _submissions.dispose();
@@ -1197,6 +1218,11 @@ class _AgentChatDialogState extends State<AgentChatDialog>
 
     final requestId = const Uuid().v4();
     final submittedRunMode = _runMode;
+    if (_sourceBackedAnswersEnabled &&
+        submittedRunMode == AgentRunMode.readOnly &&
+        widget.sourceBackedModelForTesting != null) {
+      return _sendSourceBackedMessage(message.trim(), requestId);
+    }
     _turns.prepare(requestId);
     _messageFocusNode.unfocus();
     String finalMessage = message.trim();
@@ -1248,6 +1274,160 @@ class _AgentChatDialogState extends State<AgentChatDialog>
     _recordSentImageHashes(images, imageOriginalFilenames);
     _listenToChatStream(stream, requestId: requestId);
     return true;
+  }
+
+  bool _sendSourceBackedMessage(String message, String requestId) {
+    if (message.isEmpty) return false;
+    _sourceBackedSession.cancel();
+    final generation = _sourceBackedSession.begin();
+    _messageFocusNode.unfocus();
+    setState(() {
+      _items.add(UserMessageItem(message, timestamp: DateTime.now()));
+      _messageController.clear();
+    });
+    _clearDraftAfterAcceptedSend();
+    _scrollToBottom();
+    unawaited(_runSourceBackedTurn(
+      message: message,
+      requestId: requestId,
+      generation: generation,
+    ));
+    return true;
+  }
+
+  Future<void> _runSourceBackedTurn({
+    required String message,
+    required String requestId,
+    required int generation,
+  }) async {
+    final userId = await UserStorage.getUserId();
+    final model = widget.sourceBackedModelForTesting;
+    if (userId == null || model == null) return;
+    try {
+      final result = await _qaRunner.answer(
+        userId: userId,
+        query: message,
+        model: model,
+      );
+      final currentUser = await UserStorage.getUserId();
+      if (!mounted || currentUser != userId) return;
+      final applied = _sourceBackedSession.apply(
+        generation: generation,
+        nextAnswer: result.answer,
+        nextSources: result.sources,
+      );
+      if (!applied) return;
+      await _persistSourceBackedAnswer(userId, result.allowedFactIds);
+      if (!mounted) return;
+      setState(() {
+        _items.add(
+          AIMessageItem(
+            result.answer.insufficientEvidence
+                ? UserStorage.l10n.sourceBackedInsufficient
+                : result.answer.text,
+            turnId: requestId,
+            sourceBackedAnswer: result.answer,
+            resolvedSources: result.sources,
+            sourceBackedAllowedIds: result.allowedFactIds,
+            timestamp: DateTime.now(),
+          ),
+        );
+      });
+      _scrollToBottom();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _items.add(ErrorItem(e.toString())));
+    }
+  }
+
+  Future<void> _attachSourceBackedFromReply(String turnId) async {
+    final userId = await UserStorage.getUserId();
+    if (userId == null || !mounted) return;
+    AIMessageItem? reply;
+    for (final item in _items.reversed) {
+      if (item is AIMessageItem && item.turnId == turnId) {
+        reply = item;
+        break;
+      }
+    }
+    if (reply == null) return;
+    final parsed = SourceBackedQaRunner.parseModelOutput(reply.text);
+    if (parsed.claims.isEmpty && !parsed.insufficientEvidence) return;
+    String query = reply.text;
+    for (final item in _items.reversed) {
+      if (item is UserMessageItem) {
+        query = item.text;
+        break;
+      }
+    }
+    final snippets = await _qaRunner.retrieve(userId, query);
+    final allowed = {for (final snippet in snippets) snippet.factId};
+    final validator = SourceBackedAnswerValidator(
+      userId: userId,
+      allowedFactIds: allowed,
+    );
+    final sources = await validator.resolve(parsed);
+    if (!mounted) return;
+    setState(() {
+      reply!.sourceBackedAnswer = parsed;
+      reply.resolvedSources = sources;
+      reply.sourceBackedAllowedIds = validator.allowedFactIds;
+    });
+  }
+
+  Future<void> _persistSourceBackedAnswer(
+    String userId,
+    Set<String> allowedFactIds,
+  ) async {
+    final answer = _sourceBackedSession.answer;
+    if (answer == null) return;
+    await UserStorage.saveSourceBackedLastAnswer(
+      jsonEncode({
+        'answer': answer.toJson(),
+        'allowed_fact_ids': allowedFactIds.toList(),
+      }),
+    );
+  }
+
+  Future<void> _restoreSourceBackedAnswer() async {
+    final userId = await UserStorage.getUserId();
+    if (userId == null) return;
+    try {
+      if (_items.isNotEmpty) return;
+      final raw = await UserStorage.getSourceBackedLastAnswer();
+      if (raw == null || !mounted || _items.isNotEmpty) return;
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final allowed = {
+        for (final id in (decoded['allowed_fact_ids'] as List? ?? const []))
+          id.toString(),
+      };
+      final validator = SourceBackedAnswerValidator(
+        userId: userId,
+        allowedFactIds: allowed,
+      );
+      final restored = await _sourceBackedSession.restoreJson(
+        raw: raw,
+        validator: validator,
+      );
+      if (!restored || !mounted || _items.isNotEmpty) return;
+      final answer = _sourceBackedSession.answer;
+      if (answer == null) return;
+      setState(() {
+        _items.add(
+          AIMessageItem(
+            answer.insufficientEvidence
+                ? UserStorage.l10n.sourceBackedInsufficient
+                : answer.text,
+            sourceBackedAnswer: answer,
+            resolvedSources: _sourceBackedSession.sources,
+            sourceBackedAllowedIds: allowed,
+            timestamp: DateTime.now(),
+          ),
+        );
+      });
+    } catch (_) {
+      // Missing snapshot is normal on first run.
+    }
   }
 
   void _onTurnStateChanged() {
@@ -1698,6 +1878,9 @@ class _AgentChatDialogState extends State<AgentChatDialog>
         if (event.isDone) {
           _nextResponseStartsNewMessage = true;
           _forceNextChatScroll = true;
+          if (_sourceBackedAnswersEnabled) {
+            unawaited(_attachSourceBackedFromReply(event.turnId));
+          }
         } else {
           _nextResponseStartsNewMessage = false;
         }
@@ -3419,9 +3602,16 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   Future<void> _openValidatedSource(ResolvedSource source) async {
     final userId = await UserStorage.getUserId();
     if (userId == null || !mounted) return;
+    final reply = _items.whereType<AIMessageItem>().lastWhere(
+          (item) => item.resolvedSources.any((itemSource) => itemSource.factId == source.factId),
+          orElse: () => AIMessageItem(''),
+        );
+    final allowed = reply.sourceBackedAllowedIds.isEmpty
+        ? {source.factId}
+        : reply.sourceBackedAllowedIds;
     final validator = SourceBackedAnswerValidator(
       userId: userId,
-      allowedFactIds: {source.factId},
+      allowedFactIds: allowed,
     );
     final result = await validator.validateTap(
       factId: source.factId,

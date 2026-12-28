@@ -56,9 +56,19 @@ class SourceBackedAnswerSession {
     required SourceBackedAnswerValidator validator,
   }) async {
     if (!await file.exists()) return false;
-    final raw = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    return restoreJson(
+      raw: await file.readAsString(),
+      validator: validator,
+    );
+  }
+
+  Future<bool> restoreJson({
+    required String raw,
+    required SourceBackedAnswerValidator validator,
+  }) async {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final restored = SourceBackedAnswer.fromJson(
-      Map<String, dynamic>.from(raw['answer'] as Map),
+      Map<String, dynamic>.from(decoded['answer'] as Map),
     );
     final resolved = await validator.resolve(restored);
     final generation = begin();

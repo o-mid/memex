@@ -603,6 +603,26 @@ class UserStorage {
     }
   }
 
+  static const String _keySourceBackedLastAnswer = 'source_backed_last_answer';
+
+  static Future<void> saveSourceBackedLastAnswer(String json) async {
+    try {
+      final prefs = await sharedPrefs();
+      await prefs.setString(_keySourceBackedLastAnswer, json);
+    } catch (e) {
+      // Non-fatal: restart restore stays empty.
+    }
+  }
+
+  static Future<String?> getSourceBackedLastAnswer() async {
+    try {
+      final prefs = await sharedPrefs();
+      return prefs.getString(_keySourceBackedLastAnswer);
+    } catch (e) {
+      return null;
+    }
+  }
+
   static Future<void> setSourceBackedAnswersEnabled(bool value) async {
     try {
       final prefs = await sharedPrefs();
