@@ -134,7 +134,7 @@ class _UserSetupScreenState extends State<UserSetupScreen> {
         await _memexRouter.updateUserAvatar(avatarToSave);
         if (!mounted) return;
 
-        if (await UserStorage.isNoKeyActivationEnabled()) {
+        if (await UserStorage.shouldOfferNoKeyActivation()) {
           if (!mounted) return;
           final continued = await Navigator.push<bool>(
             context,

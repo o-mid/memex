@@ -631,6 +631,14 @@ class UserStorage {
     }
   }
 
+  /// Offer the default-off local-note path only when the flag is on and
+  /// the user has no valid model configuration yet.
+  static Future<bool> shouldOfferNoKeyActivation() async {
+    if (!await isNoKeyActivationEnabled()) return false;
+    final configs = await getLLMConfigs();
+    return configs.every((config) => !config.isValid);
+  }
+
   /// Get specified agent config
   static Future<AgentConfig> getAgentConfig(String agentId) async {
     try {
