@@ -11,6 +11,7 @@ import 'package:memex/utils/toast_helper.dart';
 
 import 'package:memex/ui/settings/widgets/data_storage_page.dart';
 import 'package:memex/ui/settings/widgets/ai_service_setup_page.dart';
+import 'package:memex/ui/user_setup/widgets/no_key_activation_page.dart';
 import 'package:memex/ui/core/widgets/avatar_picker.dart';
 import 'package:memex/ui/core/widgets/character_avatar.dart';
 import 'package:memex/ui/core/widgets/language_picker.dart';
@@ -133,7 +134,20 @@ class _UserSetupScreenState extends State<UserSetupScreen> {
         await _memexRouter.updateUserAvatar(avatarToSave);
         if (!mounted) return;
 
-        if (AppConfig.enableMemexModelService) {
+        if (await UserStorage.isNoKeyActivationEnabled()) {
+          if (!mounted) return;
+          final continued = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (context) => NoKeyActivationPage(
+                onFinished: () => Navigator.of(context).pop(true),
+              ),
+            ),
+          );
+          if (!mounted || continued != true) {
+            return;
+          }
+        } else if (AppConfig.enableMemexModelService) {
           final completedAiSetup = await Navigator.push<bool>(
             context,
             MaterialPageRoute(

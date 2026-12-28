@@ -1,0 +1,89 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:memex/data/services/file_system_service.dart';
+import 'package:memex/db/app_database.dart';
+import 'package:memex/ui/user_setup/widgets/no_key_activation_page.dart';
+import 'package:memex/utils/user_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory tempDir;
+  late AppDatabase db;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'language': 'en'});
+    await UserStorage.initL10n();
+    await UserStorage.saveUser('nokey');
+    tempDir = await Directory.systemTemp.createTemp('memex_nokey_');
+    await FileSystemService.init(tempDir.path);
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    AppDatabase.setTestInstance(db);
+    await db.searchDao.createFtsTables();
+  });
+
+  tearDown(() async {
+    await db.close();
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  testWidgets('saves a local note and finds it without a model', (tester) async {
+    var finished = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NoKeyActivationPage(onFinished: () => finished = true),
+      ),
+    );
+    expect(find.text(UserStorage.l10n.noKeyLocalSearchBody), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('no_key_note_field')),
+      'Atlas pilot moved to January 19.',
+    );
+    expect(find.text('Atlas pilot moved to January 19.'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('no_key_save_find')));
+    final saveButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('no_key_save_find')),
+    );
+    await tester.runAsync(() async {
+      saveButton.onPressed!.call();
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await tester.pump();
+    if (find.byKey(const ValueKey('no_key_found')).evaluate().isEmpty) {
+      final userId = await tester.runAsync(UserStorage.getUserId);
+      final card = await tester.runAsync(
+        () => FileSystemService.instance.readCardFile(
+          'nokey',
+          '2027/01/08.md#ts_99',
+        ),
+      );
+      fail('note was not shown; userId=$userId saved card fact=${card?.fact}');
+    }
+    expect(find.byKey(const ValueKey('no_key_found')), findsOneWidget);
+
+    final saveAgain = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('no_key_save_find')),
+    );
+    await tester.runAsync(() async {
+      saveAgain.onPressed!.call();
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await tester.pump();
+    final card = await tester.runAsync(
+      () => FileSystemService.instance.readCardFile(
+        'nokey',
+        '2027/01/08.md#ts_99',
+      ),
+    );
+    expect(card?.fact, 'Atlas pilot moved to January 19.');
+
+    await tester.tap(find.byKey(const ValueKey('no_key_continue')));
+    expect(finished, isTrue);
+  });
+}
