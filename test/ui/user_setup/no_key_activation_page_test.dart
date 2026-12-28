@@ -52,19 +52,8 @@ void main() {
     );
     await tester.runAsync(() async {
       saveButton.onPressed!.call();
-      await Future<void>.delayed(const Duration(seconds: 1));
     });
-    await tester.pump();
-    if (find.byKey(const ValueKey('no_key_found')).evaluate().isEmpty) {
-      final userId = await tester.runAsync(UserStorage.getUserId);
-      final card = await tester.runAsync(
-        () => FileSystemService.instance.readCardFile(
-          'nokey',
-          '2027/01/08.md#ts_99',
-        ),
-      );
-      fail('note was not shown; userId=$userId saved card fact=${card?.fact}');
-    }
+    await _waitForFound(tester);
     expect(find.byKey(const ValueKey('no_key_found')), findsOneWidget);
 
     final saveAgain = tester.widget<FilledButton>(
@@ -72,9 +61,8 @@ void main() {
     );
     await tester.runAsync(() async {
       saveAgain.onPressed!.call();
-      await Future<void>.delayed(const Duration(seconds: 1));
     });
-    await tester.pump();
+    await _waitForFound(tester);
     final card = await tester.runAsync(
       () => FileSystemService.instance.readCardFile(
         'nokey',
@@ -86,4 +74,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('no_key_continue')));
     expect(finished, isTrue);
   });
+}
+
+Future<void> _waitForFound(WidgetTester tester) async {
+  for (var i = 0; i < 50; i++) {
+    await tester.pump();
+    if (find.byKey(const ValueKey('no_key_found')).evaluate().isNotEmpty) {
+      return;
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+  }
+  final userId = await tester.runAsync(UserStorage.getUserId);
+  final card = await tester.runAsync(
+    () => FileSystemService.instance.readCardFile(
+      'nokey',
+      '2027/01/08.md#ts_99',
+    ),
+  );
+  fail('note was not shown; userId=$userId saved card fact=${card?.fact}');
 }
