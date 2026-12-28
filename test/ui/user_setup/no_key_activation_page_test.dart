@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memex/config/app_flavor.dart';
 import 'package:memex/data/services/file_system_service.dart';
 import 'package:memex/db/app_database.dart';
+import 'package:memex/ui/settings/widgets/ai_service_setup_page.dart';
 import 'package:memex/ui/user_setup/widgets/no_key_activation_page.dart';
 import 'package:memex/utils/user_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +18,7 @@ void main() {
   late AppDatabase db;
 
   setUp(() async {
+    AppFlavor.init('global');
     SharedPreferences.setMockInitialValues({'language': 'en'});
     await UserStorage.initL10n();
     await UserStorage.saveUser('nokey');
@@ -73,6 +76,37 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('no_key_continue')));
     expect(finished, isTrue);
+  });
+
+  testWidgets('backing out of model setup returns to the local-note page',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NoKeyActivationPage(onFinished: () {}),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('no_key_open_model_setup')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(AiServiceSetupPage), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(NoKeyActivationPage), findsOneWidget);
+    expect(find.byKey(const ValueKey('no_key_save_find')), findsOneWidget);
+  });
+
+  testWidgets('Chinese copy keeps the save control reachable', (tester) async {
+    SharedPreferences.setMockInitialValues({'language': 'zh'});
+    await UserStorage.initL10n();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NoKeyActivationPage(onFinished: () {}),
+      ),
+    );
+    expect(find.text(UserStorage.l10n.noKeyLocalSearchBody), findsOneWidget);
+    expect(find.byKey(const ValueKey('no_key_save_find')), findsOneWidget);
+    expect(find.text(UserStorage.l10n.noKeyAiOptional), findsOneWidget);
   });
 
   testWidgets('RTL layout keeps the save control reachable', (tester) async {

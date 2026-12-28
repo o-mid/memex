@@ -41,5 +41,10 @@ void main() {
     expect(wrote, isTrue);
     final card = await FileSystemService.instance.readCardFile('nokey', factId);
     expect(card?.fact, 'Atlas pilot moved to January 19.');
+
+    await FileSystemService.init(tempDir.path);
+    final reopened =
+        await FileSystemService.instance.readCardFile('nokey', factId);
+    expect(reopened?.fact, 'Atlas pilot moved to January 19.');
   });
 }
