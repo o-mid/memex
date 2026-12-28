@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Thinking…",
   "preparingSelectedPhotos": "Preparing photos…",
   "selectedPhotosPreparationFailed": "Could not prepare photos. Retry or remove the marked photos.",
-
   "@@locale": "en",
   "timesLabel": "Times",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Failed to load history: {error}",
-
   "reload": "Reload",
   "aiInsightDetail": "Insight Detail",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "Re-authorize",
   "authorizeWithOpenAi": "Authorize with OpenAI",
   "authorizeWithGoogle": "Authorize with Google",
-
   "config": "Config",
   "calendar": "Calendar",
   "reminders": "Reminders",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Vocal tone: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "happy",
@@ -1626,5 +1627,14 @@
       }
     }
   },
-  "libraryMove": "Move or rename"
+  "libraryMove": "Move or rename",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

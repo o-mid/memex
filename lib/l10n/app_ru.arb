@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Обдумывание…",
   "preparingSelectedPhotos": "Подготовка фотографий…",
   "selectedPhotosPreparationFailed": "Не удалось подготовить некоторые фотографии. Повторите попытку или удалите отмеченные фотографии.",
-
   "@@locale": "ru",
   "timesLabel": "Раз",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Не удалось загрузить историю: {error}",
-
   "reload": "Перезагрузить",
   "aiInsightDetail": "Детали инсайта",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "Повторная авторизация",
   "authorizeWithOpenAi": "Авторизовать через OpenAI",
   "authorizeWithGoogle": "Авторизовать через Google",
-
   "config": "Конфигурация",
   "calendar": "Календарь",
   "reminders": "Напоминания",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Тон голоса: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "радостный",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "Файлы Markdown: {count}",
   "libraryTaskProgress": "Выполнено {done} из {total}",
   "libraryTopicCount": "Документы: {count}",
-  "libraryMove": "Переместить или переименовать"
+  "libraryMove": "Переместить или переименовать",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

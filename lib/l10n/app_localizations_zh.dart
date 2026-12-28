@@ -3364,6 +3364,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryMove => '移动或重命名';
+
+  @override
+  String get sourceBackedInsufficient => '现有记录不足以回答这个问题。';
+
+  @override
+  String get sourceBackedUncertain => '这些来源可能相关。打开一条核对原文。';
+
+  @override
+  String get sourceBackedOpenSource => '打开来源';
+
+  @override
+  String get sourceBackedStale => '这条来源已更改或不可用。';
+
+  @override
+  String get noKeyLocalSearchTitle => '先在这台设备上保存并找回一条记录';
+
+  @override
+  String get noKeyLocalSearchBody => '本地搜索只查这台设备上的记录。接入模型之前，不会生成模型回答。';
+
+  @override
+  String get noKeyAiOptional => '接入模型是可选的。请求会发到你选择的服务商。';
+
+  @override
+  String get noKeyDemoBanner => '静态示例，不是你的日记内容。';
+
+  @override
+  String get noKeyTryLocalFirst => '先试一条本地记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -6730,4 +6757,31 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get libraryMove => '移動或重新命名';
+
+  @override
+  String get sourceBackedInsufficient => '现有记录不足以回答这个问题。';
+
+  @override
+  String get sourceBackedUncertain => '这些来源可能相关。打开一条核对原文。';
+
+  @override
+  String get sourceBackedOpenSource => '打开来源';
+
+  @override
+  String get sourceBackedStale => '这条来源已更改或不可用。';
+
+  @override
+  String get noKeyLocalSearchTitle => '先在这台设备上保存并找回一条记录';
+
+  @override
+  String get noKeyLocalSearchBody => '本地搜索只查这台设备上的记录。接入模型之前，不会生成模型回答。';
+
+  @override
+  String get noKeyAiOptional => '接入模型是可选的。请求会发到你选择的服务商。';
+
+  @override
+  String get noKeyDemoBanner => '静态示例，不是你的日记内容。';
+
+  @override
+  String get noKeyTryLocalFirst => '先试一条本地记录';
 }

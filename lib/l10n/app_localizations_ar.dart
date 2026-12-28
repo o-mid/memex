@@ -3463,4 +3463,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get libraryMove => 'نقل أو إعادة تسمية';
+
+  @override
+  String get sourceBackedInsufficient =>
+      'The notes do not contain enough evidence for that.';
+
+  @override
+  String get sourceBackedUncertain =>
+      'These sources may be related. Open one to check the original entry.';
+
+  @override
+  String get sourceBackedOpenSource => 'Open source';
+
+  @override
+  String get sourceBackedStale =>
+      'That source changed or is no longer available.';
+
+  @override
+  String get noKeyLocalSearchTitle => 'Save a note and find it on this device';
+
+  @override
+  String get noKeyLocalSearchBody =>
+      'Local search looks through notes stored here. Model answers stay off until you connect a provider.';
+
+  @override
+  String get noKeyAiOptional =>
+      'Connecting a model is optional. Requests go to the provider you choose.';
+
+  @override
+  String get noKeyDemoBanner =>
+      'Static example. This is not from your journal.';
+
+  @override
+  String get noKeyTryLocalFirst => 'Try a local note first';
 }

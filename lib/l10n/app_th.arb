@@ -2,7 +2,6 @@
   "chatThinkingMessage": "กำลังคิด…",
   "preparingSelectedPhotos": "กำลังเตรียมรูปภาพ…",
   "selectedPhotosPreparationFailed": "ไม่สามารถเตรียมรูปภาพบางรูปได้ โปรดลองอีกครั้งหรือลบรูปภาพที่ทำเครื่องหมายไว้",
-
   "@@locale": "th",
   "timesLabel": "ครั้ง",
   "@modelSetAsDefault": {
@@ -1196,8 +1195,12 @@
   "vocalToneLine": "น้ำเสียง: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "ดีใจ",
@@ -1600,5 +1603,14 @@
   "libraryDocCount": "ไฟล์ Markdown {count} ไฟล์",
   "libraryTaskProgress": "เสร็จแล้ว {done} จาก {total}",
   "libraryTopicCount": "เอกสาร {count} ฉบับ",
-  "libraryMove": "ย้ายหรือเปลี่ยนชื่อ"
+  "libraryMove": "ย้ายหรือเปลี่ยนชื่อ",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

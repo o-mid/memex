@@ -6273,6 +6273,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move or rename'**
   String get libraryMove;
+
+  /// No description provided for @sourceBackedInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes do not contain enough evidence for that.'**
+  String get sourceBackedInsufficient;
+
+  /// No description provided for @sourceBackedUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'These sources may be related. Open one to check the original entry.'**
+  String get sourceBackedUncertain;
+
+  /// No description provided for @sourceBackedOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source'**
+  String get sourceBackedOpenSource;
+
+  /// No description provided for @sourceBackedStale.
+  ///
+  /// In en, this message translates to:
+  /// **'That source changed or is no longer available.'**
+  String get sourceBackedStale;
+
+  /// No description provided for @noKeyLocalSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a note and find it on this device'**
+  String get noKeyLocalSearchTitle;
+
+  /// No description provided for @noKeyLocalSearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Local search looks through notes stored here. Model answers stay off until you connect a provider.'**
+  String get noKeyLocalSearchBody;
+
+  /// No description provided for @noKeyAiOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting a model is optional. Requests go to the provider you choose.'**
+  String get noKeyAiOptional;
+
+  /// No description provided for @noKeyDemoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Static example. This is not from your journal.'**
+  String get noKeyDemoBanner;
+
+  /// No description provided for @noKeyTryLocalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a local note first'**
+  String get noKeyTryLocalFirst;
 }
 
 class _AppLocalizationsDelegate

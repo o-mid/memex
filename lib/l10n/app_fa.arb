@@ -2,7 +2,6 @@
   "chatThinkingMessage": "در حال فکر کردن…",
   "preparingSelectedPhotos": "در حال آماده‌سازی عکس‌ها…",
   "selectedPhotosPreparationFailed": "برخی عکس‌ها آماده نشدند. دوباره تلاش کنید یا عکس‌های علامت‌گذاری‌شده را حذف کنید.",
-
   "@@locale": "fa",
   "timesLabel": "بار",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "بارگذاری تاریخچه ناموفق بود: {error}",
-
   "reload": "بارگذاری مجدد",
   "aiInsightDetail": "جزئیات بینش",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "احراز هویت مجدد",
   "authorizeWithOpenAi": "احراز هویت با OpenAI",
   "authorizeWithGoogle": "احراز هویت با Google",
-
   "config": "پیکربندی",
   "calendar": "تقویم",
   "reminders": "یادآورها",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "لحن صدا: {mood}، {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "شاد",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} پروندهٔ Markdown",
   "libraryTaskProgress": "{done} از {total} انجام شده",
   "libraryTopicCount": "{count} سند",
-  "libraryMove": "جابجایی یا تغییر نام"
+  "libraryMove": "جابجایی یا تغییر نام",
+  "sourceBackedInsufficient": "یادداشت‌ها برای این پرسش شاهد کافی ندارند.",
+  "sourceBackedUncertain": "این منابع ممکن است مرتبط باشند. یکی را باز کنید و متن اصلی را ببینید.",
+  "sourceBackedOpenSource": "باز کردن منبع",
+  "sourceBackedStale": "این منبع تغییر کرده یا دیگر در دسترس نیست.",
+  "noKeyLocalSearchTitle": "یک یادداشت ذخیره کنید و روی همین دستگاه پیدا کنید",
+  "noKeyLocalSearchBody": "جستجوی محلی فقط یادداشت‌های همین دستگاه را می‌گردد. تا وقتی مدلی وصل نشده، پاسخ مدل ساخته نمی‌شود.",
+  "noKeyAiOptional": "وصل کردن مدل اختیاری است. درخواست‌ها به ارائه‌دهنده‌ای می‌روند که انتخاب می‌کنید.",
+  "noKeyDemoBanner": "نمونه ثابت. این از دفتر شما نیست.",
+  "noKeyTryLocalFirst": "اول یک یادداشت محلی را امتحان کنید"
 }

@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Elaborazione in corso…",
   "preparingSelectedPhotos": "Preparazione delle foto…",
   "selectedPhotosPreparationFailed": "Impossibile preparare alcune foto. Riprova o rimuovi le foto contrassegnate.",
-
   "@@locale": "it",
   "timesLabel": "Volte",
   "@modelSetAsDefault": {
@@ -1196,8 +1195,12 @@
   "vocalToneLine": "Tono della voce: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "felice",
@@ -1600,5 +1603,14 @@
   "libraryDocCount": "{count} file Markdown",
   "libraryTaskProgress": "{done} di {total} completati",
   "libraryTopicCount": "{count} documenti",
-  "libraryMove": "Sposta o rinomina"
+  "libraryMove": "Sposta o rinomina",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Sedang berpikir…",
   "preparingSelectedPhotos": "Menyiapkan foto…",
   "selectedPhotosPreparationFailed": "Beberapa foto tidak dapat disiapkan. Coba lagi atau hapus foto yang ditandai.",
-
   "@@locale": "id",
   "timesLabel": "Kali",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Gagal memuat riwayat: {error}",
-
   "reload": "Muat ulang",
   "aiInsightDetail": "Detail insight",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "Otorisasi ulang",
   "authorizeWithOpenAi": "Otorisasi dengan OpenAI",
   "authorizeWithGoogle": "Otorisasi dengan Google",
-
   "config": "Konfigurasi",
   "calendar": "Kalender",
   "reminders": "Pengingat",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Nada suara: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "gembira",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} berkas Markdown",
   "libraryTaskProgress": "{done} dari {total} selesai",
   "libraryTopicCount": "{count} dokumen",
-  "libraryMove": "Pindahkan atau ganti nama"
+  "libraryMove": "Pindahkan atau ganti nama",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

@@ -2,7 +2,6 @@
   "chatThinkingMessage": "सोच रहा है…",
   "preparingSelectedPhotos": "फ़ोटो तैयार की जा रही हैं…",
   "selectedPhotosPreparationFailed": "कुछ फ़ोटो तैयार नहीं हो सकीं। फिर से कोशिश करें या चिह्नित फ़ोटो हटा दें।",
-
   "@@locale": "hi",
   "timesLabel": "बार",
   "modelSetAsDefault": "{modelId} को डिफ़ॉल्ट मॉडल बनाएं",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "इतिहास लोड करने में विफल: {error}",
-
   "reload": "फिर लोड करें",
   "aiInsightDetail": "अंतर्दृष्टि विवरण",
   "relatedRecordsCount": "संबंधित रिकॉर्ड ({count})",
@@ -483,7 +481,6 @@
   "reAuthorize": "पुनः प्राधिकृत करें",
   "authorizeWithOpenAi": "OpenAI के साथ प्राधिकृत करें",
   "authorizeWithGoogle": "Google के साथ प्राधिकृत करें",
-
   "config": "कॉन्फ़िग",
   "calendar": "कैलेंडर",
   "reminders": "रिमाइंडर",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "स्वर: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "खुश",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} Markdown फ़ाइलें",
   "libraryTaskProgress": "{total} में से {done} पूरे",
   "libraryTopicCount": "{count} दस्तावेज़",
-  "libraryMove": "स्थान या नाम बदलें"
+  "libraryMove": "स्थान या नाम बदलें",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

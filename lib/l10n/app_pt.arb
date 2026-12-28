@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Pensando…",
   "preparingSelectedPhotos": "Preparando fotos…",
   "selectedPhotosPreparationFailed": "Não foi possível preparar algumas fotos. Tente novamente ou remova as fotos marcadas.",
-
   "@@locale": "pt",
   "timesLabel": "Vezes",
   "modelSetAsDefault": "Definir {modelId} como modelo padrão",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Falha ao carregar o histórico: {error}",
-
   "reload": "Recarregar",
   "aiInsightDetail": "Detalhe do insight",
   "relatedRecordsCount": "Registros relacionados ({count})",
@@ -483,7 +481,6 @@
   "reAuthorize": "Reautorizar",
   "authorizeWithOpenAi": "Autorizar com OpenAI",
   "authorizeWithGoogle": "Autorizar com Google",
-
   "config": "Configuração",
   "calendar": "Calendário",
   "reminders": "Lembretes",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Tom de voz: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "feliz",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} arquivos Markdown",
   "libraryTaskProgress": "{done} de {total} concluídos",
   "libraryTopicCount": "{count} documentos",
-  "libraryMove": "Mover ou renomear"
+  "libraryMove": "Mover ou renomear",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

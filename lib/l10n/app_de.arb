@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Denkt nach…",
   "preparingSelectedPhotos": "Fotos werden vorbereitet…",
   "selectedPhotosPreparationFailed": "Einige Fotos konnten nicht vorbereitet werden. Erneut versuchen oder markierte Fotos entfernen.",
-
   "@@locale": "de",
   "timesLabel": "Mal",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Verlauf konnte nicht geladen werden: {error}",
-
   "reload": "Neu laden",
   "aiInsightDetail": "Insight-Detail",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "Erneut autorisieren",
   "authorizeWithOpenAi": "Mit OpenAI autorisieren",
   "authorizeWithGoogle": "Mit Google autorisieren",
-
   "config": "Konfig",
   "calendar": "Kalender",
   "reminders": "Erinnerungen",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Stimmton: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "fröhlich",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} Markdown-Dateien",
   "libraryTaskProgress": "{done} von {total} erledigt",
   "libraryTopicCount": "{count} Dokumente",
-  "libraryMove": "Verschieben oder umbenennen"
+  "libraryMove": "Verschieben oder umbenennen",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

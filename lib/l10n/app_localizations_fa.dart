@@ -3488,4 +3488,36 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get libraryMove => 'جابجایی یا تغییر نام';
+
+  @override
+  String get sourceBackedInsufficient =>
+      'یادداشت‌ها برای این پرسش شاهد کافی ندارند.';
+
+  @override
+  String get sourceBackedUncertain =>
+      'این منابع ممکن است مرتبط باشند. یکی را باز کنید و متن اصلی را ببینید.';
+
+  @override
+  String get sourceBackedOpenSource => 'باز کردن منبع';
+
+  @override
+  String get sourceBackedStale => 'این منبع تغییر کرده یا دیگر در دسترس نیست.';
+
+  @override
+  String get noKeyLocalSearchTitle =>
+      'یک یادداشت ذخیره کنید و روی همین دستگاه پیدا کنید';
+
+  @override
+  String get noKeyLocalSearchBody =>
+      'جستجوی محلی فقط یادداشت‌های همین دستگاه را می‌گردد. تا وقتی مدلی وصل نشده، پاسخ مدل ساخته نمی‌شود.';
+
+  @override
+  String get noKeyAiOptional =>
+      'وصل کردن مدل اختیاری است. درخواست‌ها به ارائه‌دهنده‌ای می‌روند که انتخاب می‌کنید.';
+
+  @override
+  String get noKeyDemoBanner => 'نمونه ثابت. این از دفتر شما نیست.';
+
+  @override
+  String get noKeyTryLocalFirst => 'اول یک یادداشت محلی را امتحان کنید';
 }

@@ -570,6 +570,8 @@ class UserStorage {
   static const String _keyLocalSpeechLanguage = 'local_speech_language';
   static const String _keyAnalyzeVocalTone = 'analyze_vocal_tone';
   static const String _keySuperAgentRunMode = 'super_agent_run_mode';
+  static const String _keySourceBackedAnswers = 'source_backed_answers_enabled';
+  static const String _keyNoKeyActivation = 'no_key_activation_enabled';
 
   /// Persisted run mode for the SuperAgent home entry ('auto' | 'confirm' |
   /// 'read_only'). Defaults to 'auto'.
@@ -588,6 +590,44 @@ class UserStorage {
       await prefs.setString(_keySuperAgentRunMode, value);
     } catch (e) {
       // Non-fatal: mode falls back to in-memory state for this session.
+    }
+  }
+
+  /// Default-off prototype. Source links stay hidden unless this is on.
+  static Future<bool> isSourceBackedAnswersEnabled() async {
+    try {
+      final prefs = await sharedPrefs();
+      return prefs.getBool(_keySourceBackedAnswers) ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<void> setSourceBackedAnswersEnabled(bool value) async {
+    try {
+      final prefs = await sharedPrefs();
+      await prefs.setBool(_keySourceBackedAnswers, value);
+    } catch (e) {
+      // Non-fatal: the prototype stays off.
+    }
+  }
+
+  /// Default-off prototype. First-run still goes to model setup unless this is on.
+  static Future<bool> isNoKeyActivationEnabled() async {
+    try {
+      final prefs = await sharedPrefs();
+      return prefs.getBool(_keyNoKeyActivation) ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<void> setNoKeyActivationEnabled(bool value) async {
+    try {
+      final prefs = await sharedPrefs();
+      await prefs.setBool(_keyNoKeyActivation, value);
+    } catch (e) {
+      // Non-fatal: the prototype stays off.
     }
   }
 

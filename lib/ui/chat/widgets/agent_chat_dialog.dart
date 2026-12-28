@@ -42,6 +42,9 @@ import 'package:memex/ui/chat/chat_submission_coordinator.dart';
 import 'package:memex/ui/chat/view_models/chat_turn_viewmodel.dart';
 import 'package:memex/ui/chat/view_models/photo_attachments_viewmodel.dart';
 import 'package:memex/ui/chat/widgets/selected_photo_attachment.dart';
+import 'package:memex/ui/chat/widgets/source_backed_answer_view.dart';
+import 'package:memex/domain/models/source_backed_answer.dart';
+import 'package:memex/data/services/source_backed_answer_validator.dart';
 
 // --- Display Models ---
 
@@ -68,6 +71,8 @@ class AIMessageItem extends ChatDisplayItem {
   String text;
   bool isStreaming;
   final List<ArtifactItem> artifacts;
+  SourceBackedAnswer? sourceBackedAnswer;
+  List<ResolvedSource> resolvedSources;
   @override
   DateTime? timestamp;
   AIMessageItem(
@@ -76,7 +81,10 @@ class AIMessageItem extends ChatDisplayItem {
     this.isStreaming = false,
     List<ArtifactItem>? artifacts,
     this.timestamp,
-  }) : artifacts = artifacts ?? <ArtifactItem>[];
+    this.sourceBackedAnswer,
+    List<ResolvedSource>? resolvedSources,
+  })  : artifacts = artifacts ?? <ArtifactItem>[],
+        resolvedSources = resolvedSources ?? <ResolvedSource>[];
 }
 
 class ThinkingItem extends ChatDisplayItem {
@@ -530,6 +538,7 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   ChatTokenUsageEvent? _lastTokenUsage;
   bool _isFullScreen = false;
   AgentRunMode _runMode = AgentRunMode.auto;
+  bool _sourceBackedAnswersEnabled = false;
   StreamSubscription<AgentActionApprovalRequest>? _approvalSubscription;
 
   // Controllers
@@ -603,6 +612,10 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       },
     );
     _currentSessionId = widget.initialSessionId;
+    UserStorage.isSourceBackedAnswersEnabled().then((enabled) {
+      if (!mounted) return;
+      setState(() => _sourceBackedAnswersEnabled = enabled);
+    });
     _items = List<ChatDisplayItem>.from(widget.initialItems);
     _restoringRun = widget.initialIsLoadingAgent;
     _turns.addListener(_onTurnStateChanged);
@@ -3028,6 +3041,15 @@ class _AgentChatDialogState extends State<AgentChatDialog>
                     ),
                   if (item.artifacts.isNotEmpty)
                     _buildAssistantArtifactSection(item.artifacts),
+                  if (_sourceBackedAnswersEnabled &&
+                      !item.isStreaming &&
+                      item.sourceBackedAnswer != null)
+                    SourceBackedAnswerView(
+                      answer: item.sourceBackedAnswer!,
+                      sources: item.resolvedSources,
+                      ambiguous: item.resolvedSources.length > 1,
+                      onOpenSource: (source) => _openValidatedSource(source),
+                    ),
                   if (!item.isStreaming && item.text.trim().isNotEmpty)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 2, top: 6),
@@ -3392,6 +3414,30 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       default:
         return Icons.check_circle_outline;
     }
+  }
+
+  Future<void> _openValidatedSource(ResolvedSource source) async {
+    final userId = await UserStorage.getUserId();
+    if (userId == null || !mounted) return;
+    final validator = SourceBackedAnswerValidator(
+      userId: userId,
+      allowedFactIds: {source.factId},
+    );
+    final result = await validator.validateTap(
+      factId: source.factId,
+      expectedRevision: source.revision,
+      expectedUserId: userId,
+    );
+    if (!mounted) return;
+    if (result.status != SourceTapStatus.open) {
+      ToastHelper.showError(context, UserStorage.l10n.sourceBackedStale);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TimelineCardDetailScreen(cardId: source.factId),
+      ),
+    );
   }
 
   void _openArtifact(ChatArtifact artifact) {

@@ -2,7 +2,6 @@
   "chatThinkingMessage": "思考中…",
   "preparingSelectedPhotos": "写真を準備しています…",
   "selectedPhotosPreparationFailed": "一部の写真を準備できませんでした。再試行するか、マークされた写真を削除してください。",
-
   "@@locale": "ja",
   "timesLabel": "回数",
   "modelSetAsDefault": "{modelId} をデフォルトモデルに設定",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "履歴の読み込みに失敗しました: {error}",
-
   "reload": "再読み込み",
   "aiInsightDetail": "インサイト詳細",
   "relatedRecordsCount": "関連記録（{count}）",
@@ -483,7 +481,6 @@
   "reAuthorize": "再認証",
   "authorizeWithOpenAi": "OpenAI で認証",
   "authorizeWithGoogle": "Google で認証",
-
   "config": "設定",
   "calendar": "カレンダー",
   "reminders": "リマインダー",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "声の調子: {mood}、{energy}。",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "明るい",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "Markdown ファイル {count} 件",
   "libraryTaskProgress": "{total} 件中 {done} 件完了",
   "libraryTopicCount": "資料 {count} 件",
-  "libraryMove": "移動または名前を変更"
+  "libraryMove": "移動または名前を変更",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

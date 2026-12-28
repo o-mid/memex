@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Đang suy nghĩ…",
   "preparingSelectedPhotos": "Đang chuẩn bị ảnh…",
   "selectedPhotosPreparationFailed": "Không thể chuẩn bị một số ảnh. Hãy thử lại hoặc xóa các ảnh được đánh dấu.",
-
   "@@locale": "vi",
   "timesLabel": "Số lần",
   "@modelSetAsDefault": {
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "Không thể tải lịch sử: {error}",
-
   "reload": "Tải lại",
   "aiInsightDetail": "Chi tiết insight",
   "@relatedRecordsCount": {
@@ -483,7 +481,6 @@
   "reAuthorize": "Ủy quyền lại",
   "authorizeWithOpenAi": "Ủy quyền với OpenAI",
   "authorizeWithGoogle": "Ủy quyền với Google",
-
   "config": "Cấu hình",
   "calendar": "Lịch",
   "reminders": "Nhắc nhở",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Giọng: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "vui",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} tệp Markdown",
   "libraryTaskProgress": "Hoàn thành {done}/{total}",
   "libraryTopicCount": "{count} tài liệu",
-  "libraryMove": "Di chuyển hoặc đổi tên"
+  "libraryMove": "Di chuyển hoặc đổi tên",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

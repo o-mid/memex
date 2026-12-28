@@ -2,7 +2,6 @@
   "chatThinkingMessage": "생각 중…",
   "preparingSelectedPhotos": "사진 준비 중…",
   "selectedPhotosPreparationFailed": "일부 사진을 준비하지 못했습니다. 다시 시도하거나 표시된 사진을 삭제하세요.",
-
   "@@locale": "ko",
   "timesLabel": "횟수",
   "modelSetAsDefault": "{modelId}을(를) 기본 모델로 설정",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "기록을 불러오지 못했습니다: {error}",
-
   "reload": "다시 불러오기",
   "aiInsightDetail": "인사이트 세부 정보",
   "relatedRecordsCount": "관련 기록({count})",
@@ -483,7 +481,6 @@
   "reAuthorize": "다시 인증",
   "authorizeWithOpenAi": "OpenAI로 인증",
   "authorizeWithGoogle": "Google로 인증",
-
   "config": "설정",
   "calendar": "캘린더",
   "reminders": "미리 알림",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "목소리 톤: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "기쁨",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "Markdown 파일 {count}개",
   "libraryTaskProgress": "{total}개 중 {done}개 완료",
   "libraryTopicCount": "문서 {count}개",
-  "libraryMove": "이동 또는 이름 변경"
+  "libraryMove": "이동 또는 이름 변경",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

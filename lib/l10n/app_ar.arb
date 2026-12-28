@@ -2,7 +2,6 @@
   "chatThinkingMessage": "جارٍ التفكير…",
   "preparingSelectedPhotos": "جارٍ تجهيز الصور…",
   "selectedPhotosPreparationFailed": "تعذّر تجهيز بعض الصور. أعد المحاولة أو أزل الصور المحددة.",
-
   "@@locale": "ar",
   "timesLabel": "مرات",
   "modelSetAsDefault": "تعيين {modelId} كنموذج افتراضي",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "فشل تحميل السجل: {error}",
-
   "reload": "إعادة التحميل",
   "aiInsightDetail": "تفاصيل الرؤية",
   "relatedRecordsCount": "السجلات المرتبطة ({count})",
@@ -483,7 +481,6 @@
   "reAuthorize": "إعادة التفويض",
   "authorizeWithOpenAi": "التفويض عبر OpenAI",
   "authorizeWithGoogle": "التفويض عبر Google",
-
   "config": "الإعداد",
   "calendar": "التقويم",
   "reminders": "التذكيرات",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "نبرة الصوت: {mood}، {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "سعيد",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "ملفات Markdown: {count}",
   "libraryTaskProgress": "اكتمل {done} من {total}",
   "libraryTopicCount": "المستندات: {count}",
-  "libraryMove": "نقل أو إعادة تسمية"
+  "libraryMove": "نقل أو إعادة تسمية",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }

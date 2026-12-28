@@ -2,7 +2,6 @@
   "chatThinkingMessage": "正在思考…",
   "preparingSelectedPhotos": "正在準備照片…",
   "selectedPhotosPreparationFailed": "部分照片準備失敗，請重試或移除標記的照片。",
-
   "@@locale": "zh_Hant",
   "timesLabel": "次數",
   "modelSetAsDefault": "已將 {modelId} 設為預設模型",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "載入歷史記錄失敗：{error}",
-
   "reload": "重新載入",
   "aiInsightDetail": "洞察詳情",
   "relatedRecordsCount": "關聯記錄（{count}）",
@@ -483,7 +481,6 @@
   "reAuthorize": "重新授權",
   "authorizeWithOpenAi": "使用 OpenAI 授權",
   "authorizeWithGoogle": "使用 Google 授權",
-
   "config": "設定",
   "calendar": "行事曆",
   "reminders": "提醒事項",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "語氣：{mood}，{energy}。",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "愉快",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} 個 Markdown 文件",
   "libraryTaskProgress": "已完成 {done}/{total} 項",
   "libraryTopicCount": "{count} 份資料",
-  "libraryMove": "移動或重新命名"
+  "libraryMove": "移動或重新命名",
+  "sourceBackedInsufficient": "现有记录不足以回答这个问题。",
+  "sourceBackedUncertain": "这些来源可能相关。打开一条核对原文。",
+  "sourceBackedOpenSource": "打开来源",
+  "sourceBackedStale": "这条来源已更改或不可用。",
+  "noKeyLocalSearchTitle": "先在这台设备上保存并找回一条记录",
+  "noKeyLocalSearchBody": "本地搜索只查这台设备上的记录。接入模型之前，不会生成模型回答。",
+  "noKeyAiOptional": "接入模型是可选的。请求会发到你选择的服务商。",
+  "noKeyDemoBanner": "静态示例，不是你的日记内容。",
+  "noKeyTryLocalFirst": "先试一条本地记录"
 }

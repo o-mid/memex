@@ -2,7 +2,6 @@
   "chatThinkingMessage": "Pensando…",
   "preparingSelectedPhotos": "Preparando fotos…",
   "selectedPhotosPreparationFailed": "No se pudieron preparar algunas fotos. Vuelve a intentarlo o elimina las fotos marcadas.",
-
   "@@locale": "es",
   "timesLabel": "Veces",
   "modelSetAsDefault": "Establecer {modelId} como modelo predeterminado",
@@ -265,7 +264,6 @@
     }
   },
   "loadHistoryFailed": "No se pudo cargar el historial: {error}",
-
   "reload": "Recargar",
   "aiInsightDetail": "Detalle del insight",
   "relatedRecordsCount": "Registros relacionados ({count})",
@@ -483,7 +481,6 @@
   "reAuthorize": "Volver a autorizar",
   "authorizeWithOpenAi": "Autorizar con OpenAI",
   "authorizeWithGoogle": "Autorizar con Google",
-
   "config": "Configuración",
   "calendar": "Calendario",
   "reminders": "Recordatorios",
@@ -1198,8 +1195,12 @@
   "vocalToneLine": "Tono de voz: {mood}, {energy}.",
   "@vocalToneLine": {
     "placeholders": {
-      "mood": {"type": "String"},
-      "energy": {"type": "String"}
+      "mood": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      }
     }
   },
   "vocalToneMoodHappy": "alegre",
@@ -1602,5 +1603,14 @@
   "libraryDocCount": "{count} archivos Markdown",
   "libraryTaskProgress": "{done} de {total} completados",
   "libraryTopicCount": "{count} documentos",
-  "libraryMove": "Mover o renombrar"
+  "libraryMove": "Mover o renombrar",
+  "sourceBackedInsufficient": "The notes do not contain enough evidence for that.",
+  "sourceBackedUncertain": "These sources may be related. Open one to check the original entry.",
+  "sourceBackedOpenSource": "Open source",
+  "sourceBackedStale": "That source changed or is no longer available.",
+  "noKeyLocalSearchTitle": "Save a note and find it on this device",
+  "noKeyLocalSearchBody": "Local search looks through notes stored here. Model answers stay off until you connect a provider.",
+  "noKeyAiOptional": "Connecting a model is optional. Requests go to the provider you choose.",
+  "noKeyDemoBanner": "Static example. This is not from your journal.",
+  "noKeyTryLocalFirst": "Try a local note first"
 }
