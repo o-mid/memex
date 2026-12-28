@@ -112,4 +112,53 @@ void main() {
     );
     expect(tap.status, SourceTapStatus.revised);
   });
+
+  test('tap fails after the workspace user changes', () async {
+    final validator = SourceBackedAnswerValidator(
+      userId: userId,
+      allowedFactIds: {factId},
+    );
+    final resolved = await validator.resolve(
+      SourceBackedAnswer.fromJson({
+        'text': 'January 19',
+        'claims': [
+          {
+            'text': 'January 19',
+            'support_ids': [factId],
+          },
+        ],
+      }),
+    );
+    final tap = await validator.validateTap(
+      factId: factId,
+      expectedRevision: resolved.single.revision,
+      expectedUserId: 'other_user',
+    );
+    expect(tap.status, SourceTapStatus.workspaceChanged);
+  });
+
+  test('tap fails after the source card is deleted', () async {
+    final validator = SourceBackedAnswerValidator(
+      userId: userId,
+      allowedFactIds: {factId},
+    );
+    final resolved = await validator.resolve(
+      SourceBackedAnswer.fromJson({
+        'text': 'January 19',
+        'claims': [
+          {
+            'text': 'January 19',
+            'support_ids': [factId],
+          },
+        ],
+      }),
+    );
+    await FileSystemService.instance.deleteCard(userId, factId);
+    final tap = await validator.validateTap(
+      factId: factId,
+      expectedRevision: resolved.single.revision,
+      expectedUserId: userId,
+    );
+    expect(tap.status, SourceTapStatus.missing);
+  });
 }

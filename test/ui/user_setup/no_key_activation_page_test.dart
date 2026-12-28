@@ -74,6 +74,19 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('no_key_continue')));
     expect(finished, isTrue);
   });
+
+  testWidgets('RTL layout keeps the save control reachable', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: NoKeyActivationPage(onFinished: () {}),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('no_key_save_find')), findsOneWidget);
+    expect(find.text(UserStorage.l10n.noKeyLocalSearchBody), findsOneWidget);
+  });
 }
 
 Future<void> _waitForFound(WidgetTester tester) async {
