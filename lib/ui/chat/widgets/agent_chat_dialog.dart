@@ -23,6 +23,7 @@ import 'package:memex/data/services/demo_service.dart';
 import 'package:memex/data/services/file_system_service.dart';
 import 'package:memex/data/services/input_draft_service.dart';
 import 'package:memex/data/services/source_backed_answer_session.dart';
+import 'package:memex/data/services/source_backed_evidence.dart';
 import 'package:memex/data/services/source_backed_qa_runner.dart';
 import 'package:memex/ui/card_attachments/widgets/system_action_card.dart';
 import 'package:memex/ui/core/widgets/html_webview_card.dart';
@@ -552,6 +553,9 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   bool _sourceBackedAnswersEnabled = false;
   final SourceBackedAnswerSession _sourceBackedSession =
       SourceBackedAnswerSession();
+  final SourceBackedEvidenceLog _sourceBackedEvidence =
+      SourceBackedEvidenceLog();
+  String? _activeSourceBackedTurnId;
   SourceBackedQaRunner? _sourceBackedRunner;
   SourceBackedQaRunner get _qaRunner =>
       _sourceBackedRunner ??= SourceBackedQaRunner();
@@ -574,8 +578,8 @@ class _AgentChatDialogState extends State<AgentChatDialog>
           if (item.prepared != null) XFile(item.prepared!.path),
       ];
 
-  PhotoAttachmentsViewModel get _attachments => _galleryAttachments ??=
-      PhotoAttachmentsViewModel(router: _router)
+  PhotoAttachmentsViewModel get _attachments =>
+      _galleryAttachments ??= PhotoAttachmentsViewModel(router: _router)
         ..addListener(_onAttachmentsChanged);
 
   void _onAttachmentsChanged() {
@@ -1137,10 +1141,13 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   bool _isSuggestionClusterSelected(List<EnhancedPhoto> cluster) {
     return cluster.isNotEmpty &&
         cluster.every(
-          (photo) => _allSelectedImages.any(
-            (image) => image.path == photo.xFile.path,
-          ) || (_galleryAttachments?.items.any(
-              (item) => item.assetId == photo.entity.id) ?? false),
+          (photo) =>
+              _allSelectedImages.any(
+                (image) => image.path == photo.xFile.path,
+              ) ||
+              (_galleryAttachments?.items
+                      .any((item) => item.assetId == photo.entity.id) ??
+                  false),
         );
   }
 
@@ -1224,6 +1231,17 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       return _sendSourceBackedMessage(message.trim(), requestId);
     }
     _turns.prepare(requestId);
+    if (_sourceBackedAnswersEnabled &&
+        submittedRunMode == AgentRunMode.readOnly) {
+      _activeSourceBackedTurnId = requestId;
+      _sourceBackedEvidence.beginTurn(
+        turnId: requestId,
+        userId: '',
+        workspaceId: '',
+        query: message.trim(),
+      );
+      unawaited(_bindSourceBackedTurnOwner(requestId));
+    }
     _messageFocusNode.unfocus();
     String finalMessage = message.trim();
     final displayText = finalMessage.isNotEmpty
@@ -1311,6 +1329,7 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       );
       final currentUser = await UserStorage.getUserId();
       if (!mounted || currentUser != userId) return;
+      if (generation != _sourceBackedSession.generation) return;
       final applied = _sourceBackedSession.apply(
         generation: generation,
         nextAnswer: result.answer,
@@ -1319,6 +1338,8 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       if (!applied) return;
       await _persistSourceBackedAnswer(userId, result.allowedFactIds);
       if (!mounted) return;
+      if (generation != _sourceBackedSession.generation) return;
+      if (await UserStorage.getUserId() != userId) return;
       setState(() {
         _items.add(
           AIMessageItem(
@@ -1334,15 +1355,38 @@ class _AgentChatDialogState extends State<AgentChatDialog>
         );
       });
       _scrollToBottom();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() => _items.add(ErrorItem(e.toString())));
+      if (generation != _sourceBackedSession.generation) return;
+      if (await UserStorage.getUserId() != userId) return;
+      setState(() =>
+          _items.add(ErrorItem(UserStorage.l10n.sourceBackedInsufficient)));
     }
   }
 
+  Future<void> _bindSourceBackedTurnOwner(String turnId) async {
+    final userId = await UserStorage.getUserId();
+    if (userId == null || !FileSystemService.isInitialized) return;
+    _sourceBackedEvidence.bindOwner(
+      turnId: turnId,
+      userId: userId,
+      workspaceId: SourceBackedAnswerSession.workspaceIdFor(
+        FileSystemService.instance.dataRoot,
+      ),
+    );
+  }
+
   Future<void> _attachSourceBackedFromReply(String turnId) async {
+    final evidence = _sourceBackedEvidence.forTurn(turnId);
+    if (evidence == null) return;
     final userId = await UserStorage.getUserId();
     if (userId == null || !mounted) return;
+    if (evidence.userId.isEmpty || evidence.userId != userId) return;
+    if (!FileSystemService.isInitialized) return;
+    final workspaceId = SourceBackedAnswerSession.workspaceIdFor(
+      FileSystemService.instance.dataRoot,
+    );
+    if (evidence.workspaceId != workspaceId) return;
     AIMessageItem? reply;
     for (final item in _items.reversed) {
       if (item is AIMessageItem && item.turnId == turnId) {
@@ -1353,21 +1397,29 @@ class _AgentChatDialogState extends State<AgentChatDialog>
     if (reply == null) return;
     final parsed = SourceBackedQaRunner.parseModelOutput(reply.text);
     if (parsed.claims.isEmpty && !parsed.insufficientEvidence) return;
-    String query = reply.text;
-    for (final item in _items.reversed) {
-      if (item is UserMessageItem) {
-        query = item.text;
-        break;
-      }
+    if (evidence.visibleFactIds.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        reply!.sourceBackedAnswer = parsed;
+        reply.resolvedSources = const [];
+        reply.sourceBackedAllowedIds = const {};
+      });
+      return;
     }
-    final snippets = await _qaRunner.retrieve(userId, query);
-    final allowed = {for (final snippet in snippets) snippet.factId};
     final validator = SourceBackedAnswerValidator(
       userId: userId,
-      allowedFactIds: allowed,
+      allowedFactIds: evidence.visibleFactIds,
     );
     final sources = await validator.resolve(parsed);
     if (!mounted) return;
+    if (await UserStorage.getUserId() != userId) return;
+    if (!FileSystemService.isInitialized ||
+        SourceBackedAnswerSession.workspaceIdFor(
+              FileSystemService.instance.dataRoot,
+            ) !=
+            workspaceId) {
+      return;
+    }
     setState(() {
       reply!.sourceBackedAnswer = parsed;
       reply.resolvedSources = sources;
@@ -1381,24 +1433,43 @@ class _AgentChatDialogState extends State<AgentChatDialog>
   ) async {
     final answer = _sourceBackedSession.answer;
     if (answer == null) return;
-    await UserStorage.saveSourceBackedLastAnswer(
-      jsonEncode({
-        'answer': answer.toJson(),
-        'allowed_fact_ids': allowedFactIds.toList(),
-      }),
+    if (!FileSystemService.isInitialized) return;
+    final workspaceId = SourceBackedAnswerSession.workspaceIdFor(
+      FileSystemService.instance.dataRoot,
+    );
+    await _sourceBackedSession.persistOwned(
+      userId: userId,
+      workspaceId: workspaceId,
+      allowedFactIds: allowedFactIds,
     );
   }
 
   Future<void> _restoreSourceBackedAnswer() async {
+    final generation = _sourceBackedSession.generation;
     final userId = await UserStorage.getUserId();
     if (userId == null) return;
+    if (!FileSystemService.isInitialized) return;
+    final workspaceId = SourceBackedAnswerSession.workspaceIdFor(
+      FileSystemService.instance.dataRoot,
+    );
     try {
       if (_items.isNotEmpty) return;
-      final raw = await UserStorage.getSourceBackedLastAnswer();
+      final raw = await UserStorage.getSourceBackedLastAnswer(userId);
       if (raw == null || !mounted || _items.isNotEmpty) return;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      if (generation != _sourceBackedSession.generation) return;
+      if (await UserStorage.getUserId() != userId) return;
+      if (!FileSystemService.isInitialized ||
+          SourceBackedAnswerSession.workspaceIdFor(
+                FileSystemService.instance.dataRoot,
+              ) !=
+              workspaceId) {
+        return;
+      }
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      final map = Map<String, dynamic>.from(decoded);
       final allowed = {
-        for (final id in (decoded['allowed_fact_ids'] as List? ?? const []))
+        for (final id in (map['allowed_fact_ids'] as List? ?? const []))
           id.toString(),
       };
       final validator = SourceBackedAnswerValidator(
@@ -1408,8 +1479,13 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       final restored = await _sourceBackedSession.restoreJson(
         raw: raw,
         validator: validator,
+        expectedUserId: userId,
+        expectedWorkspaceId: workspaceId,
+        generation: generation,
       );
       if (!restored || !mounted || _items.isNotEmpty) return;
+      if (generation != _sourceBackedSession.generation) return;
+      if (await UserStorage.getUserId() != userId) return;
       final answer = _sourceBackedSession.answer;
       if (answer == null) return;
       setState(() {
@@ -1426,7 +1502,7 @@ class _AgentChatDialogState extends State<AgentChatDialog>
         );
       });
     } catch (_) {
-      // Missing snapshot is normal on first run.
+      // Missing, corrupt, or unowned snapshots stay unrestored.
     }
   }
 
@@ -1614,12 +1690,18 @@ class _AgentChatDialogState extends State<AgentChatDialog>
       try {
         final picker = widget.imagePickerForTesting;
         if (picker == null && defaultTargetPlatform == TargetPlatform.iOS) {
-          final existing = _photoSuggestionClusters.expand((cluster) => cluster)
-              .where((photo) => _selectedImages.any((image) => image.path == photo.xFile.path))
-              .map((photo) => photo.entity.id).toSet();
-          final result = await _attachments.pickNativePhotos(excludedAssetIds: existing);
+          final existing = _photoSuggestionClusters
+              .expand((cluster) => cluster)
+              .where((photo) => _selectedImages
+                  .any((image) => image.path == photo.xFile.path))
+              .map((photo) => photo.entity.id)
+              .toSet();
+          final result =
+              await _attachments.pickNativePhotos(excludedAssetIds: existing);
           if (mounted) {
-            result.when(onOk: (_) {}, onError: (error, _) => ToastHelper.showError(context, error));
+            result.when(
+                onOk: (_) {},
+                onError: (error, _) => ToastHelper.showError(context, error));
           }
           return;
         }
@@ -1782,118 +1864,131 @@ class _AgentChatDialogState extends State<AgentChatDialog>
 
   void _applyChatEvent(ChatEvent event) {
     if (event is ChatAgentStartedEvent) {
-        _messageFocusNode.unfocus();
-        _restoringRun = false;
-        _nextResponseStartsNewMessage = true;
-        _discardPendingReplyArtifactsExcept(event.turnId);
-        return;
-      }
-      if (event is ChatAgentStoppedEvent) {
-        _restoringRun = false;
-        _forceNextChatScroll = true;
-        return;
-      }
-      if (event is ChatTokenUsageEvent) {
-        _lastTokenUsage = event;
-        return;
-      }
-      if (event is ChatSessionCreatedEvent) {
-        _currentSessionId = event.sessionId;
-        AgentActionApprovalService.instance.attachSession(event.sessionId);
-        unawaited(
-          UserStorage.setLatestSuperAgentHomeSessionId(event.sessionId),
-        );
-        return;
-      }
+      _messageFocusNode.unfocus();
+      _restoringRun = false;
+      _nextResponseStartsNewMessage = true;
+      _discardPendingReplyArtifactsExcept(event.turnId);
+      return;
+    }
+    if (event is ChatAgentStoppedEvent) {
+      _restoringRun = false;
+      _forceNextChatScroll = true;
+      return;
+    }
+    if (event is ChatTokenUsageEvent) {
+      _lastTokenUsage = event;
+      return;
+    }
+    if (event is ChatSessionCreatedEvent) {
+      _currentSessionId = event.sessionId;
+      AgentActionApprovalService.instance.attachSession(event.sessionId);
+      unawaited(
+        UserStorage.setLatestSuperAgentHomeSessionId(event.sessionId),
+      );
+      return;
+    }
 
-      // Handle Thoughts and Tools (Grouping)
-      if (event is ChatThoughtChunkEvent ||
-          event is ChatTraceStartedEvent ||
-          event is ChatTraceCompletedEvent) {
-        final processItem = _ensureProcessItem();
+    // Handle Thoughts and Tools (Grouping)
+    if (event is ChatThoughtChunkEvent ||
+        event is ChatTraceStartedEvent ||
+        event is ChatTraceCompletedEvent) {
+      final processItem = _ensureProcessItem();
 
-        if (event is ChatThoughtChunkEvent) {
-          if (processItem.children.isNotEmpty &&
-              processItem.children.last is ThinkingItem) {
-            (processItem.children.last as ThinkingItem).text += event.text;
-          } else {
-            processItem.children.add(ThinkingItem(event.text));
-          }
-        } else if (event is ChatTraceStartedEvent) {
-          _upsertTraceStart(processItem, event);
-        } else if (event is ChatTraceCompletedEvent) {
-          _completeTrace(processItem, event);
+      if (event is ChatThoughtChunkEvent) {
+        if (processItem.children.isNotEmpty &&
+            processItem.children.last is ThinkingItem) {
+          (processItem.children.last as ThinkingItem).text += event.text;
+        } else {
+          processItem.children.add(ThinkingItem(event.text));
         }
-        return; // Handled
-      }
-
-      if (event is ChatArtifactsEvent) {
-        if (event.artifacts.isEmpty) return;
-        _attachArtifactsToCurrentReply(
-          event.turnId,
-          event.artifacts
-              .map(
-                (artifact) => ArtifactItem(
-                  artifact,
-                  timestamp: DateTime.now(),
-                ),
-              )
-              .toList(),
-        );
-        return;
-      }
-
-      // Handle Response (Finish Progress)
-      if (event is ChatResponseChunkEvent) {
-        final primary = _lastPrimaryItem();
-        if (primary is ProcessItem) {
-          primary.isFinished = true;
-          primary.needsAttention = false;
-          primary.isExpanded = false; // Collapse when answer starts
-        }
-
-        if (shouldAttachArtifactsToAssistantReply(
-              turnId: event.turnId,
-              primaryItem: primary,
-            ) &&
-            !_nextResponseStartsNewMessage) {
-          final reply = primary as AIMessageItem;
-          reply.text += event.text;
-          reply.isStreaming = !event.isDone;
-        } else if (shouldCreateAIMessageForResponseChunk(
-              text: event.text,
-              isDone: event.isDone,
-            ) ||
-            _hasPendingReplyArtifacts(event.turnId)) {
-          _items.add(
-            AIMessageItem(
-              event.text,
-              turnId: event.turnId,
-              isStreaming: !event.isDone,
-              artifacts: _takePendingReplyArtifacts(event.turnId),
-              timestamp: DateTime.now(),
-            ),
+      } else if (event is ChatTraceStartedEvent) {
+        _upsertTraceStart(processItem, event);
+        final turnId = _activeSourceBackedTurnId;
+        if (_sourceBackedAnswersEnabled && turnId != null) {
+          _sourceBackedEvidence.noteTraceStart(
+            turnId: turnId,
+            traceId: event.id,
           );
         }
-        if (event.isDone) {
-          _nextResponseStartsNewMessage = true;
-          _forceNextChatScroll = true;
-          if (_sourceBackedAnswersEnabled) {
-            unawaited(_attachSourceBackedFromReply(event.turnId));
-          }
-        } else {
-          _nextResponseStartsNewMessage = false;
+      } else if (event is ChatTraceCompletedEvent) {
+        _completeTrace(processItem, event);
+        if (_sourceBackedAnswersEnabled) {
+          _sourceBackedEvidence.addToolResult(
+            traceId: event.id,
+            result: event.result,
+          );
         }
-      } else if (event is ChatErrorEvent) {
-        final primary = _lastPrimaryItem();
-        if (primary is ProcessItem && !_turns.hasRunning) {
-          primary.isFinished = true;
-          primary.needsAttention = true;
-          primary.isExpanded = false;
-        }
-        _items.add(ErrorItem(event.error));
-        _forceNextChatScroll = true;
       }
+      return; // Handled
+    }
+
+    if (event is ChatArtifactsEvent) {
+      if (event.artifacts.isEmpty) return;
+      _attachArtifactsToCurrentReply(
+        event.turnId,
+        event.artifacts
+            .map(
+              (artifact) => ArtifactItem(
+                artifact,
+                timestamp: DateTime.now(),
+              ),
+            )
+            .toList(),
+      );
+      return;
+    }
+
+    // Handle Response (Finish Progress)
+    if (event is ChatResponseChunkEvent) {
+      final primary = _lastPrimaryItem();
+      if (primary is ProcessItem) {
+        primary.isFinished = true;
+        primary.needsAttention = false;
+        primary.isExpanded = false; // Collapse when answer starts
+      }
+
+      if (shouldAttachArtifactsToAssistantReply(
+            turnId: event.turnId,
+            primaryItem: primary,
+          ) &&
+          !_nextResponseStartsNewMessage) {
+        final reply = primary as AIMessageItem;
+        reply.text += event.text;
+        reply.isStreaming = !event.isDone;
+      } else if (shouldCreateAIMessageForResponseChunk(
+            text: event.text,
+            isDone: event.isDone,
+          ) ||
+          _hasPendingReplyArtifacts(event.turnId)) {
+        _items.add(
+          AIMessageItem(
+            event.text,
+            turnId: event.turnId,
+            isStreaming: !event.isDone,
+            artifacts: _takePendingReplyArtifacts(event.turnId),
+            timestamp: DateTime.now(),
+          ),
+        );
+      }
+      if (event.isDone) {
+        _nextResponseStartsNewMessage = true;
+        _forceNextChatScroll = true;
+        if (_sourceBackedAnswersEnabled) {
+          unawaited(_attachSourceBackedFromReply(event.turnId));
+        }
+      } else {
+        _nextResponseStartsNewMessage = false;
+      }
+    } else if (event is ChatErrorEvent) {
+      final primary = _lastPrimaryItem();
+      if (primary is ProcessItem && !_turns.hasRunning) {
+        primary.isFinished = true;
+        primary.needsAttention = true;
+        primary.isExpanded = false;
+      }
+      _items.add(ErrorItem(event.error));
+      _forceNextChatScroll = true;
+    }
   }
 
   void _attachArtifactsToCurrentReply(
@@ -3235,7 +3330,8 @@ class _AgentChatDialogState extends State<AgentChatDialog>
                     ),
                   if (!item.isStreaming && item.text.trim().isNotEmpty)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 2, top: 6),
+                      padding:
+                          const EdgeInsetsDirectional.only(start: 2, top: 6),
                       child: _CopyMessageButton(
                         text: item.text,
                         onCopied: () {
@@ -3603,7 +3699,8 @@ class _AgentChatDialogState extends State<AgentChatDialog>
     final userId = await UserStorage.getUserId();
     if (userId == null || !mounted) return;
     final reply = _items.whereType<AIMessageItem>().lastWhere(
-          (item) => item.resolvedSources.any((itemSource) => itemSource.factId == source.factId),
+          (item) => item.resolvedSources
+              .any((itemSource) => itemSource.factId == source.factId),
           orElse: () => AIMessageItem(''),
         );
     final allowed = reply.sourceBackedAllowedIds.isEmpty

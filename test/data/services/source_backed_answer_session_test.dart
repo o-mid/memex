@@ -6,6 +6,8 @@ import 'package:memex/data/services/source_backed_answer_session.dart';
 import 'package:memex/data/services/source_backed_answer_validator.dart';
 import 'package:memex/domain/models/card_model.dart';
 import 'package:memex/domain/models/source_backed_answer.dart';
+import 'package:memex/utils/user_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +17,7 @@ void main() {
   const factId = '2027/01/04.md#ts_1';
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     tempDir = await Directory.systemTemp.createTemp('memex_source_session_');
     await FileSystemService.init(tempDir.path);
     await FileSystemService.instance.safeWriteCardFile(
@@ -89,12 +92,22 @@ void main() {
       isTrue,
     );
 
-    final file = File('${tempDir.path}/source-backed.json');
-    await session.persist(file);
+    final workspaceId = SourceBackedAnswerSession.workspaceIdFor(
+      FileSystemService.instance.dataRoot,
+    );
+    await session.persistOwned(
+      userId: userId,
+      workspaceId: workspaceId,
+      allowedFactIds: {factId},
+    );
 
     final restarted = SourceBackedAnswerSession();
     expect(
-      await restarted.restore(file: file, validator: validator),
+      await restarted.restoreOwned(
+        userId: userId,
+        workspaceId: workspaceId,
+        validator: validator,
+      ),
       isTrue,
     );
     expect(restarted.answer?.text, 'January 19');

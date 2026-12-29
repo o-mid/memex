@@ -210,7 +210,9 @@ void main() {
     await _pumpChat(tester, model: model);
     await _ask(tester, 'When is the Atlas pilot now scheduled?');
     expect(find.text('January 19'), findsWidgets);
-    final persisted = await tester.runAsync(UserStorage.getSourceBackedLastAnswer);
+    final persisted = await tester.runAsync(
+      () => UserStorage.getSourceBackedLastAnswer('source_restart'),
+    );
     expect(persisted != null && persisted.isNotEmpty, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     await _pumpChat(tester, model: model);

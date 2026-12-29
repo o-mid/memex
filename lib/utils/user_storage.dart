@@ -605,19 +605,25 @@ class UserStorage {
 
   static const String _keySourceBackedLastAnswer = 'source_backed_last_answer';
 
-  static Future<void> saveSourceBackedLastAnswer(String json) async {
+  static String _sourceBackedLastAnswerKey(String userId) =>
+      '${_keySourceBackedLastAnswer}_$userId';
+
+  static Future<void> saveSourceBackedLastAnswer(
+    String userId,
+    String json,
+  ) async {
     try {
       final prefs = await sharedPrefs();
-      await prefs.setString(_keySourceBackedLastAnswer, json);
+      await prefs.setString(_sourceBackedLastAnswerKey(userId), json);
     } catch (e) {
       // Non-fatal: restart restore stays empty.
     }
   }
 
-  static Future<String?> getSourceBackedLastAnswer() async {
+  static Future<String?> getSourceBackedLastAnswer(String userId) async {
     try {
       final prefs = await sharedPrefs();
-      return prefs.getString(_keySourceBackedLastAnswer);
+      return prefs.getString(_sourceBackedLastAnswerKey(userId));
     } catch (e) {
       return null;
     }
